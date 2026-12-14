@@ -34,15 +34,33 @@ export function OrdersTable({
     }).format(amount);
 
   return (
-    <section className="card">
-      <div className="table-header">
-        <h2 className="section-title">Orders</h2>
-        <div className="filter-group" role="tablist" aria-label="Filter by status">
+    <section
+      id="orders-ledger"
+      className="brutal-panel orders-section"
+      aria-labelledby="orders-ledger-heading"
+    >
+      <div className="panel-bar">
+        <div className="panel-heading-group">
+          <span className="section-index">[03]</span>
+          <h2 id="orders-ledger-heading" className="section-title">
+            Orders
+          </h2>
+          {!loading && (
+            <span className="panel-meta">({orders.length} shown)</span>
+          )}
+        </div>
+
+        <div
+          className="filter-group"
+          role="group"
+          aria-label="Filter orders by status"
+        >
           {FILTER_OPTIONS.map((option) => (
             <button
               key={option.value}
               type="button"
-              className={`filter-pill ${
+              aria-pressed={statusFilter === option.value}
+              className={`filter-btn ${
                 statusFilter === option.value ? "active" : ""
               }`}
               onClick={() => onFilterChange(option.value)}
@@ -53,90 +71,141 @@ export function OrdersTable({
         </div>
       </div>
 
-      {actionError && <div className="alert alert-error">{actionError}</div>}
+      <div className="panel-body">
+        {actionError && (
+          <div className="alert alert-error" role="alert">
+            <span className="alert-tag">Action Error</span>
+            <span>{actionError}</span>
+          </div>
+        )}
 
-      {loading ? (
-        <p className="empty-state">Loading orders...</p>
-      ) : orders.length === 0 ? (
-        <p className="empty-state">No orders match this filter.</p>
-      ) : (
-        <div className="table-wrapper">
-          <table className="orders-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Customer</th>
-                <th>Items</th>
-                <th>Discount</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((order) => (
-                <tr key={order.id}>
-                  <td>#{order.id}</td>
-                  <td>
-                    <div className="customer-name">{order.customer_name}</div>
-                    <div className="customer-email">{order.customer_email}</div>
-                  </td>
-                  <td>
-                    <ul className="item-list">
-                      {order.items.map((item) => (
-                        <li key={item.id}>
-                          {item.product_name} × {item.quantity} (
-                          {formatCurrency(item.unit_price)})
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                  <td>{order.discount_percent}%</td>
-                  <td>
-                    <strong>{formatCurrency(order.total_amount)}</strong>
-                  </td>
-                  <td>
-                    <span className={`badge badge-${order.status}`}>
-                      {order.status}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="action-buttons">
-                      {order.status !== "paid" && (
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-secondary"
-                          onClick={() => onStatusChange(order.id, "paid")}
-                        >
-                          Mark Paid
-                        </button>
-                      )}
-                      {order.status !== "shipped" && (
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-secondary"
-                          onClick={() => onStatusChange(order.id, "shipped")}
-                        >
-                          Mark Shipped
-                        </button>
-                      )}
-                      {order.status !== "cancelled" && (
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-danger-outline"
-                          onClick={() => onStatusChange(order.id, "cancelled")}
-                        >
-                          Cancel
-                        </button>
-                      )}
-                    </div>
-                  </td>
+        {loading ? (
+          <div className="state-box" aria-live="polite">
+            <p className="state-title">Loading orders...</p>
+            <div className="skeleton-stack" aria-hidden="true">
+              <span className="skeleton-bar skeleton-row" />
+              <span className="skeleton-bar skeleton-row" />
+              <span className="skeleton-bar skeleton-row" />
+            </div>
+          </div>
+        ) : orders.length === 0 ? (
+          <div className="state-box" aria-live="polite">
+            <p className="state-title">
+              {statusFilter === "all"
+                ? "No orders recorded yet"
+                : `No orders match "${statusFilter}"`}
+            </p>
+            <p className="state-text">
+              {statusFilter === "all"
+                ? "Create a new order above to populate this ledger."
+                : "No records returned for the selected status filter. Reset to view all orders."}
+            </p>
+            {statusFilter !== "all" && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => onFilterChange("all")}
+              >
+                Show All Orders
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="table-wrapper">
+            <table className="orders-table">
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Customer</th>
+                  <th scope="col">Items</th>
+                  <th scope="col">Discount</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {orders.map((order) => (
+                  <tr key={order.id}>
+                    <td data-label="ID" className="order-id">
+                      #{order.id}
+                    </td>
+                    <td data-label="Customer">
+                      <div className="customer-cell">
+                        <div className="customer-name">
+                          {order.customer_name}
+                        </div>
+                        <div className="customer-email">
+                          {order.customer_email}
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Items">
+                      <ul className="item-list">
+                        {order.items.map((item) => (
+                          <li key={item.id}>
+                            <span>{item.product_name}</span>
+                            <span className="item-qty">× {item.quantity}</span>
+                            <span className="item-price">
+                              ({formatCurrency(item.unit_price)})
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                    <td data-label="Discount" className="cell-numeric">
+                      {order.discount_percent}%
+                    </td>
+                    <td data-label="Total" className="cell-numeric">
+                      <strong className="total-amount">
+                        {formatCurrency(order.total_amount)}
+                      </strong>
+                    </td>
+                    <td data-label="Status">
+                      <span className={`status-stamp status-${order.status}`}>
+                        [{order.status}]
+                      </span>
+                    </td>
+                    <td data-label="Actions" className="cell-actions">
+                      <div className="action-buttons">
+                        {order.status !== "paid" && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-secondary"
+                            onClick={() => onStatusChange(order.id, "paid")}
+                          >
+                            Mark Paid
+                          </button>
+                        )}
+                        {order.status !== "shipped" && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-secondary"
+                            onClick={() => onStatusChange(order.id, "shipped")}
+                          >
+                            Mark Shipped
+                          </button>
+                        )}
+                        {order.status !== "cancelled" && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-danger-outline"
+                            onClick={() =>
+                              onStatusChange(order.id, "cancelled")
+                            }
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

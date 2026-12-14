@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "OrderFlow — Order Management",
-  description: "Small full-stack order management dashboard",
+  title: "OrderFlow | Order Management",
+  description: "Utilitarian full-stack order management ledger",
 };
 
 export default function RootLayout({

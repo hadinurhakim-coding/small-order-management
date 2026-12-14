@@ -70,98 +70,181 @@ export function CreateOrderForm({ onOrderCreated }: CreateOrderFormProps) {
   };
 
   return (
-    <section className="card">
-      <h2 className="section-title">Create Order</h2>
-
-      {error && <div className="alert alert-error">{error}</div>}
-
-      <form onSubmit={handleSubmit} className="order-form">
-        <div className="form-row">
-          <label className="field">
-            <span>Customer Name</span>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Nadia Putri"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-            />
-          </label>
-
-          <label className="field">
-            <span>Customer Email</span>
-            <input
-              type="email"
-              required
-              placeholder="e.g. nadia@example.com"
-              value={customerEmail}
-              onChange={(e) => setCustomerEmail(e.target.value)}
-            />
-          </label>
-
-          <label className="field field-small">
-            <span>Discount (%)</span>
-            <input
-              type="number"
-              step="0.5"
-              value={discountPercent}
-              onChange={(e) => setDiscountPercent(e.target.value)}
-            />
-          </label>
+    <section
+      id="new-order"
+      className="brutal-panel brutal-panel-elevated create-section"
+      aria-labelledby="create-order-heading"
+    >
+      <div className="panel-bar">
+        <div className="panel-heading-group">
+          <span className="section-index">[02]</span>
+          <h2 id="create-order-heading" className="section-title">
+            Create Order
+          </h2>
         </div>
+        <span className="panel-meta">
+          {items.length} {items.length === 1 ? "line item" : "line items"}
+        </span>
+      </div>
 
-        <div className="items-block">
-          <div className="items-header">
-            <span>Line Items</span>
-            <button type="button" className="btn btn-secondary" onClick={addItem}>
-              + Add Item
-            </button>
+      <div className="panel-body">
+        {error && (
+          <div className="alert alert-error" role="alert">
+            <span className="alert-tag">Submit Error</span>
+            <span>{error}</span>
           </div>
+        )}
 
-          {items.map((item, idx) => (
-            <div key={idx} className="item-row">
+        <form onSubmit={handleSubmit} className="order-form">
+          <div className="form-grid">
+            <div className="field">
+              <label htmlFor="customer-name" className="field-label">
+                Customer Name
+              </label>
               <input
+                id="customer-name"
+                className="text-input"
                 type="text"
                 required
-                placeholder="Product name"
-                value={item.product_name}
-                onChange={(e) => updateItem(idx, "product_name", e.target.value)}
+                placeholder="Customer full name"
+                value={customerName}
+                onChange={(e) => setCustomerName(e.target.value)}
               />
-              <input
-                type="number"
-                required
-                placeholder="Qty"
-                value={item.quantity}
-                onChange={(e) => updateItem(idx, "quantity", e.target.value)}
-              />
-              <input
-                type="number"
-                required
-                step="0.01"
-                min="0.01"
-                placeholder="Unit Price ($)"
-                value={item.unit_price || ""}
-                onChange={(e) => updateItem(idx, "unit_price", e.target.value)}
-              />
-              {items.length > 1 && (
-                <button
-                  type="button"
-                  className="btn btn-danger-outline"
-                  onClick={() => removeItem(idx)}
-                >
-                  Remove
-                </button>
-              )}
             </div>
-          ))}
-        </div>
 
-        <div className="form-actions">
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting ? "Creating..." : "Create Order"}
-          </button>
-        </div>
-      </form>
+            <div className="field">
+              <label htmlFor="customer-email" className="field-label">
+                Customer Email
+              </label>
+              <input
+                id="customer-email"
+                className="text-input"
+                type="email"
+                required
+                placeholder="email@example.com"
+                value={customerEmail}
+                onChange={(e) => setCustomerEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="field field-discount">
+              <label htmlFor="discount-percent" className="field-label">
+                Discount (%)
+              </label>
+              <input
+                id="discount-percent"
+                className="text-input"
+                type="number"
+                step="0.5"
+                value={discountPercent}
+                onChange={(e) => setDiscountPercent(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="items-block">
+            <div className="items-header">
+              <h3 className="items-title">Line Items</h3>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={addItem}
+              >
+                + Add Item
+              </button>
+            </div>
+
+            {items.map((item, idx) => (
+              <div key={idx} className="item-row">
+                <div className="field item-field-name">
+                  <label
+                    htmlFor={`item-name-${idx}`}
+                    className="field-label"
+                  >
+                    Product #{idx + 1}
+                  </label>
+                  <input
+                    id={`item-name-${idx}`}
+                    className="text-input"
+                    type="text"
+                    required
+                    placeholder="Product name"
+                    value={item.product_name}
+                    onChange={(e) =>
+                      updateItem(idx, "product_name", e.target.value)
+                    }
+                  />
+                </div>
+
+                <div className="field">
+                  <label htmlFor={`item-qty-${idx}`} className="field-label">
+                    Qty
+                  </label>
+                  <input
+                    id={`item-qty-${idx}`}
+                    className="text-input"
+                    type="number"
+                    required
+                    placeholder="Qty"
+                    value={item.quantity}
+                    onChange={(e) =>
+                      updateItem(idx, "quantity", e.target.value)
+                    }
+                  />
+                </div>
+
+                <div className="field">
+                  <label
+                    htmlFor={`item-price-${idx}`}
+                    className="field-label"
+                  >
+                    Unit Price ($)
+                  </label>
+                  <input
+                    id={`item-price-${idx}`}
+                    className="text-input"
+                    type="number"
+                    required
+                    step="0.01"
+                    min="0.01"
+                    placeholder="0.00"
+                    value={item.unit_price || ""}
+                    onChange={(e) =>
+                      updateItem(idx, "unit_price", e.target.value)
+                    }
+                  />
+                </div>
+
+                {items.length > 1 && (
+                  <div className="item-remove-cell">
+                    <button
+                      type="button"
+                      className="btn btn-danger-outline btn-sm"
+                      onClick={() => removeItem(idx)}
+                      aria-label={`Remove line item ${idx + 1}`}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="form-actions">
+            <p className="form-note">
+              Submits new order record directly to backend API.
+            </p>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={submitting}
+            >
+              {submitting ? "Creating..." : "Create Order"}
+            </button>
+          </div>
+        </form>
+      </div>
     </section>
   );
 }

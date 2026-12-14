@@ -76,26 +76,62 @@ export default function DashboardPage() {
   };
 
   return (
-    <main className="container">
-      <header className="page-header">
-        <h1>OrderFlow</h1>
-        <p>Order Management Dashboard</p>
+    <div id="top" className="page-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
+      <header className="site-header">
+        <div className="site-header-inner">
+          <div className="brand-block">
+            <h1 className="brand-title">OrderFlow</h1>
+            <p className="brand-subtitle">Order Management Ledger</p>
+          </div>
+
+          <nav className="header-nav" aria-label="Workspace sections">
+            <a href="#metrics" className="nav-link">
+              [01] Metrics
+            </a>
+            <a href="#new-order" className="nav-link">
+              [02] Create Order
+            </a>
+            <a href="#orders-ledger" className="nav-link">
+              [03] Orders
+            </a>
+          </nav>
+        </div>
       </header>
 
-      {loadError && <div className="alert alert-error">{loadError}</div>}
+      <main id="main-content" tabIndex={-1} className="container">
+        {loadError && (
+          <div className="alert alert-error" role="alert">
+            <span className="alert-tag">Error</span>
+            <span>{loadError}</span>
+          </div>
+        )}
 
-      <SummaryCards summary={summary} />
+        <SummaryCards summary={summary} hasError={Boolean(loadError)} />
 
-      <CreateOrderForm onOrderCreated={handleOrderCreated} />
+        <CreateOrderForm onOrderCreated={handleOrderCreated} />
 
-      <OrdersTable
-        orders={orders}
-        statusFilter={statusFilter}
-        loading={loadingOrders}
-        actionError={actionError}
-        onFilterChange={setStatusFilter}
-        onStatusChange={handleStatusChange}
-      />
-    </main>
+        <OrdersTable
+          orders={orders}
+          statusFilter={statusFilter}
+          loading={loadingOrders}
+          actionError={actionError}
+          onFilterChange={setStatusFilter}
+          onStatusChange={handleStatusChange}
+        />
+      </main>
+
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <span>OrderFlow Dispatch Console</span>
+          <a href="#top" className="footer-top-link">
+            Back to top
+          </a>
+        </div>
+      </footer>
+    </div>
   );
 }

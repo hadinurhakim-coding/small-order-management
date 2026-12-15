@@ -47,13 +47,13 @@ export async function fetchOrderSummary(): Promise<OrderSummary> {
 
 export async function createOrder(input: CreateOrderInput): Promise<Order> {
   const payload = {
-    customer_name: input.customer_name,
+    customerName: input.customer_name,
     customer_email: input.customer_email,
     discount_percent: input.discount_percent,
     items: input.items.map((item) => ({
       product_name: item.product_name,
       quantity: item.quantity,
-      unit_price: item.unit_price,
+      price: item.unit_price,
     })),
   };
 
